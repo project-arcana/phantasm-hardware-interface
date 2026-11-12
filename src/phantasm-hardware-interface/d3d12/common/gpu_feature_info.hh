@@ -88,5 +88,7 @@ struct gpu_feature_info
     e_hlsl_shader_model_version sm_version = hlsl_sm5_1;
     e_raytracing_tier raytracing = raytracing_unsupported;
     e_variable_rate_shading_tier variable_rate_shading = variable_rate_shading_unsupported;
+    // if hlsl_wave_ops is supported, the minimum amount of lanes in a wave
+    uint32_t wave_ops_min_num_lanes = 0;
 };
 } // namespace phi::d3d12

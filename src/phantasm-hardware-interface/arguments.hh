@@ -42,7 +42,10 @@ struct pipeline_config
     // whether to draw in wireframe mode
     bool wireframe = false;
 
-    bool _pad0 = false;
+    // whether to disable depth clipping
+    // TODO: on vulkan, this needs https://registry.khronos.org/VulkanSC/specs/1.0-extensions/man/html/VK_EXT_depth_clip_enable.html
+    bool disable_depth_clip = false;
+    
     bool _pad1 = false;
 
     // amount of (MSAA) samples in the render targets

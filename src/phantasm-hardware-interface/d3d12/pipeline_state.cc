@@ -22,6 +22,7 @@ void PopulateRasterizerState(D3D12_RASTERIZER_DESC* pDest, phi::arg::pipeline_co
     Dest.FrontCounterClockwise = config.frontface_counterclockwise;
     Dest.ConservativeRaster = config.conservative_raster ? D3D12_CONSERVATIVE_RASTERIZATION_MODE_ON : D3D12_CONSERVATIVE_RASTERIZATION_MODE_OFF;
     Dest.DepthBias = config.depth_bias;
+    Dest.DepthClipEnable = !config.disable_depth_clip;
     Dest.SlopeScaledDepthBias = config.slope_scaled_depth_bias;
 }
 

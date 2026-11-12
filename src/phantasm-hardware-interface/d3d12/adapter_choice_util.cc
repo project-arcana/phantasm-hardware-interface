@@ -250,6 +250,7 @@ phi::d3d12::gpu_feature_info phi::d3d12::getGPUFeaturesFromDevice(ID3D12Device5*
         if (success && feat_data.WaveOps)
         {
             res.features |= gpu_feature::hlsl_wave_ops;
+            res.wave_ops_min_num_lanes = feat_data.WaveLaneCountMin;
         }
     }
 
