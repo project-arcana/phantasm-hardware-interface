@@ -483,6 +483,9 @@ void phi::vk::CommandListTranslator::execute(const phi::cmd::dispatch_indirect& 
 
     auto const raw_argument_buffer = _context.pool_resources->getRawBuffer(dispatch_indirect.argument_buffer_addr);
 
+    CC_ASSERT(dispatch_indirect.argument_type == indirect_command_type::dispatch && "unsupported argument type (on Vulkan)");
+    CC_ASSERT(!dispatch_indirect.count_buffer.buffer.is_valid() && "count buffer unsupported on vulkan for dispatch_indirect");
+
     // Vulkan has no equivalent to D3D12 ExecuteIndirect
     // (except for VK_NVX_device_generated_commands, nvidia only)
     // that means we have to call this manually multiple times
