@@ -112,7 +112,8 @@ private:
     bool bind_graphics_shader_args(root_signature const& root_sig, cc::span<shader_argument const> sp_arguments, void const* p_root_consts, size_t num_dwords_root_consts);
 
     // binds shader arguments to "Compute"
-    void bind_compute_shader_args(root_signature const& root_sig, cc::span<shader_argument const> sp_arguments, void const* p_root_consts, size_t num_dwords_root_consts);
+    // returns true if the root signature has root constants
+    bool bind_compute_shader_args(root_signature const& root_sig, cc::span<shader_argument const> sp_arguments, void const* p_root_consts, size_t num_dwords_root_consts);
 
     void bind_vertex_buffers(handle::resource const vertex_buffers[limits::max_vertex_buffers]);
 

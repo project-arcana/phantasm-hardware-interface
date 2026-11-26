@@ -335,11 +335,20 @@ PHI_DEFINE_CMD(dispatch_indirect)
     flat_vector<shader_argument, limits::max_shader_arguments> shader_arguments;
     handle::pipeline_state pipeline_state = handle::null_pipeline_state;
 
+    // the type of structs found at argument_buffer_addr
+    indirect_command_type argument_type = indirect_command_type::dispatch;
+
     /// the buffer location to read arguments from, must be in resource_state::indirect_argument
-    /// must contain an array of gpu_indirect_command_dispatch
+    /// must contain an array of the type matching argument_type
     buffer_address argument_buffer_addr;
+
     /// the amount of arguments to read from the buffer
+    // if count_buffer is not set, this is the exact amount of arguments to read
     uint32_t num_arguments = 0;
+
+    // the buffer from which to read the amount of drawcalls to read from argument_buffer_addr (optional)
+    // if this buffer is not set, max_num_arguments are read instead
+    buffer_address count_buffer = {};
 
 public:
     void add_shader_arg(handle::resource cbv, uint32_t cbv_off = 0, handle::shader_view sv = handle::null_shader_view)
@@ -405,7 +414,7 @@ PHI_DEFINE_CMD(dispatch_mesh_indirect)
     indirect_command_type argument_type = indirect_command_type::dispatch;
 
     /// the buffer location to read arguments from, must be in resource_state::indirect_argument
-    /// must contain an array of gpu_indirect_command_dispatch
+    /// must contain an array of the type matching argument_type
     buffer_address argument_buffer_addr;
 
     // maximum amount of arguments to read from indirect_argument

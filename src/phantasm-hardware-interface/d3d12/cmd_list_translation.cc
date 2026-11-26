@@ -446,26 +446,53 @@ void phi::d3d12::CommandListTranslator::execute(cmd::dispatch_indirect const& di
     }
 
     // Shader arguments
+    bool bPSOHasRootConsts = false;
     {
         auto const& root_sig = *pso_node.pAssociatedRootSig;
 
         static_assert(sizeof(dispatch_indirect.root_constants) % sizeof(DWORD32) == 0, "root constant size not divisible by dword32 size");
-        bind_compute_shader_args(root_sig, dispatch_indirect.shader_arguments, dispatch_indirect.root_constants,
-                                 sizeof(dispatch_indirect.root_constants) / sizeof(DWORD32));
+        bPSOHasRootConsts = bind_compute_shader_args(root_sig, dispatch_indirect.shader_arguments, dispatch_indirect.root_constants,
+                                                     sizeof(dispatch_indirect.root_constants) / sizeof(DWORD32));
     }
 
-    auto const gpu_command_size_bytes = uint32_t(sizeof(gpu_indirect_command_dispatch));
+    uint32_t gpuCommandSizeBytes = 0;
+    ID3D12CommandSignature* pComSig = nullptr;
 
-    CC_ASSERT(_context->pool_resources->isBufferAccessInBounds(dispatch_indirect.argument_buffer_addr, dispatch_indirect.num_arguments * gpu_command_size_bytes)
+    switch (dispatch_indirect.argument_type)
+    {
+    case indirect_command_type::dispatch:
+        gpuCommandSizeBytes = sizeof(gpu_indirect_command_dispatch);
+        pComSig = _context->pool_pipeline_states->getGlobalComSigDispatch();
+        break;
+
+    case indirect_command_type::dispatch_with_id:
+        CC_ASSERT(bPSOHasRootConsts && "Indirect dispatch using type dispatch_with_id requires enabled root constants on the PSO");
+        CC_ASSERT(pso_node.pAssociatedComSigForIndirectID != nullptr
+                  && "Indirect dispatch using type dispatch_with_id requires PSOs with enabled flag 'allow_dispatch_indirect_with_id' on creation");
+
+        gpuCommandSizeBytes = sizeof(gpu_indirect_command_dispatch_with_id);
+        pComSig = pso_node.pAssociatedComSigForIndirectID;
+        break;
+
+    default:
+        CC_UNREACHABLE("Invalid indirect command type");
+        break;
+    }
+
+    CC_ASSERT(pComSig && "Using indirect dispatch on GPU which does not support it");
+    CC_ASSERT(_context->pool_resources->isBufferAccessInBounds(dispatch_indirect.argument_buffer_addr, dispatch_indirect.num_arguments * gpuCommandSizeBytes)
               && "indirect argument buffer accessed OOB on GPU");
 
-    ID3D12Resource* const raw_arg_buffer = _context->pool_resources->getRawResource(dispatch_indirect.argument_buffer_addr);
-    ID3D12CommandSignature* const comsig = _context->pool_pipeline_states->getGlobalComSigDispatch();
+    ID3D12Resource* const pArgumentBuffer = _context->pool_resources->getRawResource(dispatch_indirect.argument_buffer_addr);
+    ID3D12Resource* const pCountBufferOrNull = _context->pool_resources->getRawResourceOrNull(dispatch_indirect.count_buffer);
 
-    // NOTE: We use no count buffer, which makes the second argument determine the actual amount of args, not the max
-    // NOTE: A global command sig is used - it doesn't seem to specify any limit in the amount of indirect arguments
-    // the global comsig require no association with a rootsig making things a lot simpler
-    _cmd_list->ExecuteIndirect(comsig, dispatch_indirect.num_arguments, raw_arg_buffer, dispatch_indirect.argument_buffer_addr.offset_bytes, nullptr, 0);
+    if (pCountBufferOrNull)
+    {
+        CC_ASSERT(_context->pool_resources->isBufferAccessInBounds(dispatch_indirect.count_buffer, sizeof(uint32_t)) && "count buffer accessed OOB on GPU");
+    }
+
+    _cmd_list->ExecuteIndirect(pComSig, dispatch_indirect.num_arguments, pArgumentBuffer, dispatch_indirect.argument_buffer_addr.offset_bytes,
+                               pCountBufferOrNull, dispatch_indirect.count_buffer.offset_bytes);
 }
 
 void phi::d3d12::CommandListTranslator::execute(cmd::dispatch_mesh const& dispatch)
@@ -1179,15 +1206,18 @@ bool phi::d3d12::CommandListTranslator::bind_graphics_shader_args(root_signature
     return bPSOHasRootConsts;
 }
 
-void phi::d3d12::CommandListTranslator::bind_compute_shader_args(root_signature const& root_sig,
+bool phi::d3d12::CommandListTranslator::bind_compute_shader_args(root_signature const& root_sig,
                                                                  cc::span<shader_argument const> sp_arguments,
                                                                  void const* p_root_consts,
                                                                  size_t num_dwords_root_consts)
 {
+    bool bPSOHasRootConsts = false;
+
     // root constants
     auto const root_constant_param = root_sig.argument_maps[0].root_const_param;
     if (root_constant_param != unsigned(-1))
     {
+        bPSOHasRootConsts = true;
         _cmd_list->SetComputeRoot32BitConstants(root_constant_param, num_dwords_root_consts, p_root_consts, 0);
     }
 
@@ -1236,6 +1266,8 @@ void phi::d3d12::CommandListTranslator::bind_compute_shader_args(root_signature 
             }
         }
     }
+
+    return bPSOHasRootConsts;
 }
 
 void phi::d3d12::CommandListTranslator::bind_vertex_buffers(handle::resource const vertex_buffers[limits::max_vertex_buffers])

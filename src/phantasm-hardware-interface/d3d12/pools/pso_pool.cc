@@ -172,15 +172,37 @@ phi::handle::pipeline_state phi::d3d12::PipelineStateObjectPool::createMeshPipel
 phi::handle::pipeline_state phi::d3d12::PipelineStateObjectPool::createComputePipelineState(arg::compute_pipeline_state_description const& desc, char const* dbg_name)
 {
     root_signature* pRootSig = nullptr;
+    ID3D12CommandSignature* pIndirectIDComSig = nullptr;
+
+    bool const bEnableIndirectID = desc.allow_dispatch_indirect_with_id;
+
+    if (bEnableIndirectID && !desc.root_signature.has_root_constants)
+    {
+        PHI_LOG_ERROR("allow_dispatch_indirect_with_id requires enabled root constants. Aborting compilation of PSO, debug name: {}",
+                      dbg_name ? dbg_name : "unnamed (nullptr)");
+        return handle::null_pipeline_state;
+    }
+
     // Do things requiring synchronization first
     {
         auto lg = std::lock_guard(mMutex);
         pRootSig = mRootSigCache.getOrCreate(*mDevice, desc.root_signature, root_signature_type::compute);
+
+        if (bEnableIndirectID)
+        {
+            pIndirectIDComSig = mComSigCache.getOrCreateDispatchComputeIDComSig(mDevice, pRootSig);
+        }
     }
 
     if (!pRootSig)
     {
         PHI_LOG_ERROR("Failed to create root signature when compiling PSO, debug name: {}", dbg_name ? dbg_name : "unnamed (nullptr)");
+        return phi::handle::null_pipeline_state;
+    }
+
+    if (bEnableIndirectID && !pIndirectIDComSig)
+    {
+        PHI_LOG_ERROR("Failed to create indirect ID command signature when compiling PSO, debug name: {}", dbg_name ? dbg_name : "unnamed (nullptr)");
         return phi::handle::null_pipeline_state;
     }
 
@@ -200,7 +222,7 @@ phi::handle::pipeline_state phi::d3d12::PipelineStateObjectPool::createComputePi
     pso_node& new_node = mPool.get(res);
     new_node.pPSO = pPipelineState;
     new_node.pAssociatedRootSig = pRootSig;
-    new_node.pAssociatedComSigForIndirectID = nullptr;
+    new_node.pAssociatedComSigForIndirectID = pIndirectIDComSig;
     new_node.primitive_topology = D3D_PRIMITIVE_TOPOLOGY_UNDEFINED;
 
     return {res};

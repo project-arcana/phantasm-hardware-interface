@@ -78,4 +78,6 @@ ID3D12CommandSignature* createCommandSignatureForDispatchMesh(ID3D12Device* pDev
 ID3D12CommandSignature* createCommandSignatureForDrawIndexedWithID(ID3D12Device* pDevice, ID3D12RootSignature* pRootSig);
 
 ID3D12CommandSignature* createCommandSignatureForDispatchMeshWithID(ID3D12Device* pDevice, ID3D12RootSignature* pRootSig);
+
+ID3D12CommandSignature* createCommandSignatureForDispatchComputeWithID(ID3D12Device* pDevice, ID3D12RootSignature* pRootSig);
 } // namespace phi::d3d12

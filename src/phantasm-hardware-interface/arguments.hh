@@ -435,6 +435,9 @@ struct compute_pipeline_state_description
 {
     root_signature_description root_signature;
 
+    // (D3D12 only) whether to create a special command signature required for cmd::dispatch_mesh_indirect using dispatch_indirect_with_id
+    bool allow_dispatch_indirect_with_id = false;
+
     shader_binary shader;
 };
 

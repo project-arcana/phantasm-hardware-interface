@@ -66,8 +66,11 @@ public:
 
     ID3D12CommandSignature* getOrCreateDispatchMeshIDComSig(ID3D12Device* pDevice, root_signature const* pRootSig);
 
+    ID3D12CommandSignature* getOrCreateDispatchComputeIDComSig(ID3D12Device* pDevice, root_signature const* pRootSig);
+
 private:
     phi::detail::stable_map<root_signature const*, ID3D12CommandSignature*> mCacheDrawID;
     phi::detail::stable_map<root_signature const*, ID3D12CommandSignature*> mCacheDispatchMeshID;
+    phi::detail::stable_map<root_signature const*, ID3D12CommandSignature*> mCacheDispatchComputeID;
 };
 } // namespace phi::d3d12

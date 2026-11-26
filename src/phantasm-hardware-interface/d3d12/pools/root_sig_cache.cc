@@ -53,14 +53,17 @@ void phi::d3d12::CommandSignatureCache::initialize(uint32_t maxNumComSigs, cc::a
     //
     mCacheDrawID.initialize(maxNumComSigs, alloc);
     mCacheDispatchMeshID.initialize(maxNumComSigs, alloc);
+    mCacheDispatchComputeID.initialize(maxNumComSigs, alloc);
 }
 
 void phi::d3d12::CommandSignatureCache::destroy()
 {
     mCacheDrawID.iterate_elements([](ID3D12CommandSignature*& pComSig) { pComSig->Release(); });
     mCacheDispatchMeshID.iterate_elements([](ID3D12CommandSignature*& pComSig) { pComSig->Release(); });
+    mCacheDispatchComputeID.iterate_elements([](ID3D12CommandSignature*& pComSig) { pComSig->Release(); });
     mCacheDrawID.reset();
     mCacheDispatchMeshID.reset();
+    mCacheDispatchComputeID.reset();
 }
 
 ID3D12CommandSignature* phi::d3d12::CommandSignatureCache::getOrCreateDrawIDComSig(ID3D12Device* pDevice, root_signature const* pRootSig)
@@ -80,6 +83,17 @@ ID3D12CommandSignature* phi::d3d12::CommandSignatureCache::getOrCreateDispatchMe
     if (val == nullptr)
     {
         val = createCommandSignatureForDispatchMeshWithID(pDevice, pRootSig->raw_root_sig);
+    }
+
+    return val;
+}
+
+ID3D12CommandSignature* phi::d3d12::CommandSignatureCache::getOrCreateDispatchComputeIDComSig(ID3D12Device* pDevice, root_signature const* pRootSig)
+{
+    ID3D12CommandSignature*& val = mCacheDispatchComputeID[pRootSig];
+    if (val == nullptr)
+    {
+        val = createCommandSignatureForDispatchComputeWithID(pDevice, pRootSig->raw_root_sig);
     }
 
     return val;
