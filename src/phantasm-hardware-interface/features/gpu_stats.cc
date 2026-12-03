@@ -59,6 +59,15 @@ typedef struct nvmlPciInfo_st* nvmlPciInfo_t;
 typedef int nvmlTemperatureSensors_t;
 typedef int nvmlReturn_t;
 
+enum nvmlClockType_t
+{
+    NVML_CLOCK_GRAPHICS = 0,
+    NVML_CLOCK_SM = 1,
+    NVML_CLOCK_MEM = 2,
+    NVML_CLOCK_VIDEO = 3,
+    NVML_CLOCK_COUNT
+};
+
 struct nvml_dll_state
 {
     platform_dll_t _dll = nullptr;
@@ -70,6 +79,7 @@ struct nvml_dll_state
     nvmlReturn_t (*_nvmlDeviceGetPciInfo)(nvmlDevice_t, nvmlPciInfo_t*);
     nvmlReturn_t (*_nvmlDeviceGetTemperature)(nvmlDevice_t, nvmlTemperatureSensors_t, unsigned*);
     nvmlReturn_t (*_nvmlDeviceGetFanSpeed)(nvmlDevice_t, unsigned*);
+    nvmlReturn_t (*_nvmlDeviceGetClockInfo)(nvmlDevice_t, nvmlClockType_t, unsigned*);
     nvmlReturn_t (*_nvmlShutdown)();
 
     bool load()
@@ -130,6 +140,7 @@ struct nvml_dll_state
         load_address_t(_dll, "nvmlDeviceGetName", _nvmlDeviceGetName);
         load_address_t(_dll, "nvmlDeviceGetTemperature", _nvmlDeviceGetTemperature);
         load_address_t(_dll, "nvmlDeviceGetFanSpeed", _nvmlDeviceGetFanSpeed);
+        load_address_t(_dll, "nvmlDeviceGetClockInfo", _nvmlDeviceGetClockInfo);
         load_address_t(_dll, "nvmlDeviceGetCount_v2", _nvmlDeviceGetCount);
 
         auto const ret = _nvmlInit();
@@ -160,6 +171,25 @@ struct nvml_dll_state
 };
 
 nvml_dll_state g_nvml;
+
+int get_clock_speed(gpustats::gpu_handle_t handle, nvmlClockType_t type)
+{
+    CC_ASSERT(g_nvml._dll != nullptr && "gpustats not initialized");
+
+    if (!handle)
+        return -1;
+
+    unsigned clock = 0;
+    nvmlReturn_t const res = g_nvml._nvmlDeviceGetClockInfo(static_cast<nvmlDevice_t>(handle), type, &clock);
+
+    if (res != 0 /*NVML_SUCCESS*/)
+    {
+        // device lost or fatal error
+        return -1;
+    }
+
+    return int(clock);
+}
 } // namespace
 }
 
@@ -219,5 +249,11 @@ int phi::gpustats::get_fanspeed_percent(phi::gpustats::gpu_handle_t handle)
 
     return int(speedPercentage);
 }
+
+int phi::gpustats::get_clockspeed_mhz_graphics(gpu_handle_t handle) { return get_clock_speed(handle, NVML_CLOCK_GRAPHICS); }
+
+int phi::gpustats::get_clockspeed_mhz_compute(gpu_handle_t handle) { return get_clock_speed(handle, NVML_CLOCK_SM); }
+
+int phi::gpustats::get_clockspeed_mhz_memory(gpu_handle_t handle) { return get_clock_speed(handle, NVML_CLOCK_MEM); }
 
 void phi::gpustats::shutdown() { g_nvml.unload(); }

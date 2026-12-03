@@ -18,5 +18,11 @@ PHI_API gpu_handle_t get_gpu_by_index(unsigned index);
 PHI_API int get_temperature(gpu_handle_t handle);
 /// returns the GPU fanspeed in percent, -1 for invalid handles
 PHI_API int get_fanspeed_percent(gpu_handle_t handle);
+/// returns the GPU graphics clock speed in Mhz, -1 for invalid handles
+PHI_API int get_clockspeed_mhz_graphics(gpu_handle_t handle);
+/// returns the GPU compute (SM) clock speed in Mhz, -1 for invalid handles
+PHI_API int get_clockspeed_mhz_compute(gpu_handle_t handle);
+/// returns the GPU memory clock speed in Mhz, -1 for invalid handles
+PHI_API int get_clockspeed_mhz_memory(gpu_handle_t handle);
 
 }
