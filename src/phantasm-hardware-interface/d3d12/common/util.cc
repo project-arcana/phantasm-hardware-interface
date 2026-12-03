@@ -362,7 +362,11 @@ D3D12_DEPTH_STENCIL_VIEW_DESC phi::d3d12::util::create_dsv_desc(const phi::resou
 D3D12_SAMPLER_DESC phi::d3d12::util::create_sampler_desc(const phi::sampler_config& config)
 {
     D3D12_SAMPLER_DESC sampler_desc = {};
-    sampler_desc.Filter = util::to_native(config.filter, config.compare_func != sampler_compare_func::disabled);
+
+    CC_ASSERT(config.compare_func == sampler_compare_func::disabled
+              || config.reduction_mode == sampler_reduction_mode::default_avg && "samplers cant reduce and compare at once");
+
+    sampler_desc.Filter = util::to_native(config.filter, config.compare_func != sampler_compare_func::disabled, config.reduction_mode);
     sampler_desc.AddressU = util::to_native(config.address_u);
     sampler_desc.AddressV = util::to_native(config.address_v);
     sampler_desc.AddressW = util::to_native(config.address_w);

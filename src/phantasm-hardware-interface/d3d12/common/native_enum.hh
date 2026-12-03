@@ -298,7 +298,7 @@ namespace phi::d3d12::util
     }
 }
 
-[[nodiscard]] constexpr D3D12_FILTER to_native(sampler_filter filter, bool with_compare)
+[[nodiscard]] constexpr D3D12_FILTER to_native(sampler_filter filter, bool with_compare, sampler_reduction_mode reduction)
 {
     if (with_compare)
     {
@@ -326,26 +326,78 @@ namespace phi::d3d12::util
     }
     else
     {
-        switch (filter)
+        switch (reduction)
         {
-        case sampler_filter::min_mag_mip_point:
-            return D3D12_FILTER_MIN_MAG_MIP_POINT;
-        case sampler_filter::min_point_mag_linear_mip_point:
-            return D3D12_FILTER_MIN_POINT_MAG_LINEAR_MIP_POINT;
-        case sampler_filter::min_linear_mag_mip_point:
-            return D3D12_FILTER_MIN_LINEAR_MAG_MIP_POINT;
-        case sampler_filter::min_mag_linear_mip_point:
-            return D3D12_FILTER_MIN_MAG_LINEAR_MIP_POINT;
-        case sampler_filter::min_point_mag_mip_linear:
-            return D3D12_FILTER_MIN_POINT_MAG_MIP_LINEAR;
-        case sampler_filter::min_linear_mag_point_mip_linear:
-            return D3D12_FILTER_MIN_LINEAR_MAG_POINT_MIP_LINEAR;
-        case sampler_filter::min_mag_point_mip_linear:
-            return D3D12_FILTER_MIN_MAG_POINT_MIP_LINEAR;
-        case sampler_filter::min_mag_mip_linear:
-            return D3D12_FILTER_MIN_MAG_MIP_LINEAR;
-        case sampler_filter::anisotropic:
-            return D3D12_FILTER_ANISOTROPIC;
+        default:
+        case phi::sampler_reduction_mode::default_avg:
+            switch (filter)
+            {
+            case sampler_filter::min_mag_mip_point:
+                return D3D12_FILTER_MIN_MAG_MIP_POINT;
+            case sampler_filter::min_point_mag_linear_mip_point:
+                return D3D12_FILTER_MIN_POINT_MAG_LINEAR_MIP_POINT;
+            case sampler_filter::min_linear_mag_mip_point:
+                return D3D12_FILTER_MIN_LINEAR_MAG_MIP_POINT;
+            case sampler_filter::min_mag_linear_mip_point:
+                return D3D12_FILTER_MIN_MAG_LINEAR_MIP_POINT;
+            case sampler_filter::min_point_mag_mip_linear:
+                return D3D12_FILTER_MIN_POINT_MAG_MIP_LINEAR;
+            case sampler_filter::min_linear_mag_point_mip_linear:
+                return D3D12_FILTER_MIN_LINEAR_MAG_POINT_MIP_LINEAR;
+            case sampler_filter::min_mag_point_mip_linear:
+                return D3D12_FILTER_MIN_MAG_POINT_MIP_LINEAR;
+            case sampler_filter::min_mag_mip_linear:
+                return D3D12_FILTER_MIN_MAG_MIP_LINEAR;
+            case sampler_filter::anisotropic:
+                return D3D12_FILTER_ANISOTROPIC;
+            }
+            break;
+        case phi::sampler_reduction_mode::minimum:
+            switch (filter)
+            {
+            case sampler_filter::min_mag_mip_point:
+                return D3D12_FILTER_MINIMUM_MIN_MAG_MIP_POINT;
+            case sampler_filter::min_point_mag_linear_mip_point:
+                return D3D12_FILTER_MINIMUM_MIN_POINT_MAG_LINEAR_MIP_POINT;
+            case sampler_filter::min_linear_mag_mip_point:
+                return D3D12_FILTER_MINIMUM_MIN_LINEAR_MAG_MIP_POINT;
+            case sampler_filter::min_mag_linear_mip_point:
+                return D3D12_FILTER_MINIMUM_MIN_MAG_LINEAR_MIP_POINT;
+            case sampler_filter::min_point_mag_mip_linear:
+                return D3D12_FILTER_MINIMUM_MIN_POINT_MAG_MIP_LINEAR;
+            case sampler_filter::min_linear_mag_point_mip_linear:
+                return D3D12_FILTER_MINIMUM_MIN_LINEAR_MAG_POINT_MIP_LINEAR;
+            case sampler_filter::min_mag_point_mip_linear:
+                return D3D12_FILTER_MINIMUM_MIN_MAG_POINT_MIP_LINEAR;
+            case sampler_filter::min_mag_mip_linear:
+                return D3D12_FILTER_MINIMUM_MIN_MAG_MIP_LINEAR;
+            case sampler_filter::anisotropic:
+                return D3D12_FILTER_MINIMUM_ANISOTROPIC;
+            }
+            break;
+        case phi::sampler_reduction_mode::maximum:
+            switch (filter)
+            {
+            case sampler_filter::min_mag_mip_point:
+                return D3D12_FILTER_MAXIMUM_MIN_MAG_MIP_POINT;
+            case sampler_filter::min_point_mag_linear_mip_point:
+                return D3D12_FILTER_MAXIMUM_MIN_POINT_MAG_LINEAR_MIP_POINT;
+            case sampler_filter::min_linear_mag_mip_point:
+                return D3D12_FILTER_MAXIMUM_MIN_LINEAR_MAG_MIP_POINT;
+            case sampler_filter::min_mag_linear_mip_point:
+                return D3D12_FILTER_MAXIMUM_MIN_MAG_LINEAR_MIP_POINT;
+            case sampler_filter::min_point_mag_mip_linear:
+                return D3D12_FILTER_MAXIMUM_MIN_POINT_MAG_MIP_LINEAR;
+            case sampler_filter::min_linear_mag_point_mip_linear:
+                return D3D12_FILTER_MAXIMUM_MIN_LINEAR_MAG_POINT_MIP_LINEAR;
+            case sampler_filter::min_mag_point_mip_linear:
+                return D3D12_FILTER_MAXIMUM_MIN_MAG_POINT_MIP_LINEAR;
+            case sampler_filter::min_mag_mip_linear:
+                return D3D12_FILTER_MAXIMUM_MIN_MAG_MIP_LINEAR;
+            case sampler_filter::anisotropic:
+                return D3D12_FILTER_MAXIMUM_ANISOTROPIC;
+            }
+            break;
         }
     }
 

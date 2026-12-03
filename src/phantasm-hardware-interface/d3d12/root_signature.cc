@@ -189,20 +189,23 @@ phi::d3d12::shader_argument_map phi::d3d12::detail::root_signature_params::add_s
 
 void phi::d3d12::detail::root_signature_params::add_static_sampler(const sampler_config& config)
 {
+    CC_ASSERT(config.compare_func == sampler_compare_func::disabled
+              || config.reduction_mode == sampler_reduction_mode::default_avg && "samplers cant reduce and compare at once");
+
     CD3DX12_STATIC_SAMPLER_DESC& sampler = samplers.emplace_back();
-    sampler.Init(static_cast<UINT>(samplers.size() - 1),                                                //
-                 util::to_native(config.filter, config.compare_func != sampler_compare_func::disabled), //
-                 util::to_native(config.address_u),                                                     //
-                 util::to_native(config.address_v),                                                     //
-                 util::to_native(config.address_w),                                                     //
-                 config.lod_bias,                                                                       //
-                 config.max_anisotropy,                                                                 //
-                 util::to_native(config.compare_func),                                                  //
-                 util::to_native(config.border_color),                                                  //
-                 config.min_lod,                                                                        //
-                 config.max_lod,                                                                        //
-                 D3D12_SHADER_VISIBILITY_ALL,                                                           //
-                 0                                                                                      // space 0
+    sampler.Init(static_cast<UINT>(samplers.size() - 1),                                                                       //
+                 util::to_native(config.filter, config.compare_func != sampler_compare_func::disabled, config.reduction_mode), //
+                 util::to_native(config.address_u),                                                                            //
+                 util::to_native(config.address_v),                                                                            //
+                 util::to_native(config.address_w),                                                                            //
+                 config.lod_bias,                                                                                              //
+                 config.max_anisotropy,                                                                                        //
+                 util::to_native(config.compare_func),                                                                         //
+                 util::to_native(config.border_color),                                                                         //
+                 config.min_lod,                                                                                               //
+                 config.max_lod,                                                                                               //
+                 D3D12_SHADER_VISIBILITY_ALL,                                                                                  //
+                 0                                                                                                             // space 0
     );
 }
 

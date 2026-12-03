@@ -591,6 +591,14 @@ enum class sampler_border_color : uint8_t
     white_int
 };
 
+// how a sampler reduces the multiple samples it takes (based on its filter)
+enum class sampler_reduction_mode : uint8_t
+{
+    default_avg, // the default weighted average of a regular e.g. trilinear sample
+    minimum,     // reduce to the minimum of samples
+    maximum,     // reduce to the maximum of samples
+};
+
 // configuration from which a sampler is created, as part of a handle::shader_view
 struct sampler_config
 {
@@ -604,8 +612,8 @@ struct sampler_config
     uint32_t max_anisotropy = 16u; //< maximum amount of anisotropy in [1, 16], req. sampler_filter::anisotropic
     sampler_compare_func compare_func = sampler_compare_func::disabled;
     sampler_border_color border_color = sampler_border_color::white_float; //< the border color to use, req. sampler_address_mode::clamp_border
+    sampler_reduction_mode reduction_mode = sampler_reduction_mode::default_avg;
     uint8_t _pad0 = 0;
-    uint8_t _pad1 = 0;
 
     void init_default(sampler_filter filter, uint32_t anisotropy = 16u, sampler_address_mode address_mode = sampler_address_mode::wrap)
     {
