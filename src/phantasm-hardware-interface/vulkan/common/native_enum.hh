@@ -629,6 +629,21 @@ constexpr VkBorderColor to_native(sampler_border_color color)
     CC_UNREACHABLE_SWITCH_WORKAROUND(color);
 }
 
+constexpr VkSamplerReductionMode to_native(sampler_reduction_mode reduction)
+{
+    switch (reduction)
+    {
+    case phi::sampler_reduction_mode::default_avg:
+        return VK_SAMPLER_REDUCTION_MODE_WEIGHTED_AVERAGE;
+    case phi::sampler_reduction_mode::minimum:
+        return VK_SAMPLER_REDUCTION_MODE_MIN;
+    case phi::sampler_reduction_mode::maximum:
+        return VK_SAMPLER_REDUCTION_MODE_MAX;
+    }
+
+    CC_UNREACHABLE_SWITCH_WORKAROUND(reduction);
+}
+
 constexpr VkSampleCountFlagBits to_native_sample_flags(unsigned num_samples)
 {
     switch (num_samples)

@@ -536,6 +536,17 @@ VkSampler phi::vk::ShaderViewPool::makeSampler(const phi::sampler_config& config
     info.compareEnable = config.compare_func != sampler_compare_func::disabled ? VK_TRUE : VK_FALSE;
     info.compareOp = util::to_native(config.compare_func);
 
+    VkSamplerReductionModeCreateInfo reductionInfo = {};
+    if (config.reduction_mode != sampler_reduction_mode::default_avg)
+    {
+        CC_ASSERT(config.compare_func == sampler_compare_func::disabled && "samplers cant reduce and compare at once");
+
+        reductionInfo.sType = VK_STRUCTURE_TYPE_SAMPLER_REDUCTION_MODE_CREATE_INFO;
+        reductionInfo.reductionMode = util::to_native(config.reduction_mode);
+
+        info.pNext = &reductionInfo;
+    }
+
     VkSampler res;
     PHI_VK_VERIFY_SUCCESS(vkCreateSampler(mDevice, &info, nullptr, &res));
     return res;
