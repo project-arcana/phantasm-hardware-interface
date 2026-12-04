@@ -84,6 +84,10 @@ struct backend_config
 
         // D3D12: Initialize D3D11On12 features
         native_feature_d3d12_init_d3d11_on_12 = 1 << 5,
+
+        // D3D12: Enable SetStablePowerState on the device
+        // Requires machine in developer mode, should never be used outside of development
+        native_feature_d3d12_stable_power_state = 1 << 6,
     };
 
     // native features to enable

@@ -62,6 +62,20 @@ phi::init_status phi::d3d12::BackendD3D12::initialize(const phi::backend_config&
 
     auto* const device = mDevice.getDevice();
 
+    if (config.native_features & backend_config::native_feature_d3d12_stable_power_state)
+    {
+        HRESULT const hRes = device->SetStablePowerState(true);
+
+        if (detail::hr_succeeded(hRes))
+        {
+            PHI_LOG("native_feature_d3d12_stable_power_state: SetStablePowerState enabled");
+        }
+        else
+        {
+            PHI_LOG_ERROR("native_feature_d3d12_stable_power_state: SetStablePowerState failed");
+        }
+    }
+
 
     // Diagnostics
     {
